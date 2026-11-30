@@ -142,6 +142,7 @@ import { createBlips } from './blips.js';
 import { registerWeapons } from './weapons.js';
 import { registerPolice } from './police.js';
 import { registerMissions } from './missions.js';
+import { registerRestaurants } from './restaurants.js';
 import { registerAudio } from './audio.js';
 import { registerSailing } from './sailing.js';
 // (the HUD needs no line here: it is game.ui, js/game/ui.js, created by createGame)
@@ -211,6 +212,7 @@ function createGame({ scene, renderer, controllerManager, cameraSystem, trafficS
   registerWeapons(game);
   registerPolice(game);
   registerMissions(game);
+  registerRestaurants(game);
   registerSailing(game);
   registerAudio(game);
   // (HUD: game.ui, see above)

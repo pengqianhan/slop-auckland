@@ -17,6 +17,9 @@ const COLORS = {
   'shop-sports': '#ff8f3f',
   'shop-spray': '#4fd6c4',
   'shop-food': '#ffb35c',
+  restaurant: '#ff9f43',
+  'restaurant-visited': '#5cf28c',
+  'restaurant-closed': '#738294',
   safehouse: '#7ee081',
   hospital: '#ff6b8b',
   pickup: '#9be564',
@@ -80,6 +83,15 @@ function createBlips(game) {
       if (label !== this.label) {
         this.label = label;
         markChanged('label');
+      }
+      return this;
+    }
+    setKind(kind, color = null) {
+      const nextColor = color || COLORS[kind] || this.color;
+      if (kind !== this.kind || nextColor !== this.color) {
+        this.kind = kind;
+        this.color = nextColor;
+        markChanged('kind');
       }
       return this;
     }

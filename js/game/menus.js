@@ -10,6 +10,7 @@ const GAME_TITLE = 'City of Steals';
 const TABS = [
   ['map', 'Map'],
   ['missions', 'Jobs'],
+  ['eats', 'Eat Auckland'],
   ['stats', 'Stats'],
   ['settings', 'Settings'],
   ['controls', 'Controls']
@@ -469,6 +470,21 @@ function createMenus(game, layer, ctx) {
     if (!rows.length) el('p', 'g-empty', parent, 'No stats yet. Go and make some trouble.');
   }
 
+  function buildEats(parent) {
+    parent.replaceChildren();
+    if (typeof game.restaurants?.renderChecklist === 'function') {
+      game.restaurants.renderChecklist(parent, {
+        setWaypoint: (x, z, label) => {
+          ctx.setWaypoint(x, z, label);
+          ctx.toast(`Waypoint set: ${label}`);
+        },
+        closePause: () => ctx.resume(false)
+      });
+    } else {
+      el('p', 'g-empty', parent, 'Auckland restaurants are loading...');
+    }
+  }
+
   function buildMissions(parent) {
     parent.replaceChildren();
     const list = ctx.missionRows();
@@ -648,6 +664,7 @@ function createMenus(game, layer, ctx) {
       else if (id === 'controls') buildControls(p);
       else if (id === 'stats') buildStats(p);
       else if (id === 'missions') buildMissions(p);
+      else if (id === 'eats') buildEats(p);
     }
     pauseFoot.textContent = hintText(id === 'map' ? 'map' : 'pause');
     // the keyboard stays on the tabs after a switch
@@ -682,6 +699,7 @@ function createMenus(game, layer, ctx) {
     if (!pauseOpen || tab !== which) return;
     if (which === 'stats') buildStats(panels.get('stats'));
     if (which === 'missions') buildMissions(panels.get('missions'));
+    if (which === 'eats') buildEats(panels.get('eats'));
   }
 
   // ---------------------------------------------------------------------------------------------------------------

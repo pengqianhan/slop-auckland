@@ -14,11 +14,6 @@ const PADDING = [
   { label: 'Shin pads & thigh guard', detail: '+40 armour', price: 120, amount: 40 },
   { label: 'The full kit', detail: 'Pads, helmet, the lot: +100 armour', price: 300, amount: 100 }
 ];
-const FOOD = [
-  { label: 'Mince & cheese pie', detail: '+25 health', price: 6, heal: 25 },
-  { label: 'Fish & chips', detail: '+60 health', price: 14, heal: 60 },
-  { label: 'The Full Hāngī', detail: 'Full health', price: 25, heal: 100 }
-];
 const PAINTS = [0xb3202a, 0x1f4fa0, 0x2a8a4a, 0xe8e2d0, 0x111111, 0xf2b630, 0x6b2fa0, 0xd8d8d8, 0x8a5a2a, 0x2fb0c0];
 
 const SHOPS = [
@@ -26,10 +21,7 @@ const SHOPS = [
   { id: 'sports-newmarket', type: 'sports', name: 'The Twelfth Man', at: { kerb: [1240, 2230] } },
   { id: 'spray-newton', type: 'spray', name: 'Spray \'n\' Pray', at: { lane: [-420, 2070] } },
   { id: 'spray-mechanics', type: 'spray', name: 'Spray \'n\' Pray', at: { lane: [1500, -120] } },
-  { id: 'spray-ponsonby', type: 'spray', name: 'Spray \'n\' Pray', at: { lane: [-1222, -49] } },
-  { id: 'food-queen', type: 'food', name: 'Pie Hard', at: { kerb: [175, 280] } },
-  { id: 'food-kroad', type: 'food', name: 'The Hungry Kūmara', at: { kerb: [-60, 1024] } },
-  { id: 'food-ponsonby', type: 'food', name: 'Flat White Lies', at: { kerb: [-1420, 700] } }
+  { id: 'spray-ponsonby', type: 'spray', name: 'Spray \'n\' Pray', at: { lane: [-1222, -49] } }
 ];
 const SAFEHOUSES = [
   { id: 'spare-room', name: 'Mere\'s Spare Room', price: 0, requires: 'meter-running', at: { kerb: [-640, 300] }, garage: { lane: [-650, 320] } },
@@ -37,8 +29,8 @@ const SAFEHOUSES = [
   { id: 'parnell-loft', name: 'Parnell Loft', price: 12000, at: { kerb: [1830, 1180] }, garage: { lane: [1820, 1200] } },
   { id: 'wynyard-penthouse', name: 'Wynyard Penthouse', price: 30000, at: { kerb: [-560, -620] }, garage: { lane: [-540, -640] } }
 ];
-const BLIP_KIND = { sports: 'shop-sports', spray: 'shop-spray', food: 'shop-food' };
-const COLOR = { sports: 0xff8f3f, spray: 0x4fd6c4, food: 0xffb35c, safehouse: 0x7ee081 };
+const BLIP_KIND = { sports: 'shop-sports', spray: 'shop-spray' };
+const COLOR = { sports: 0xff8f3f, spray: 0x4fd6c4, safehouse: 0x7ee081 };
 
 function createEconomy(game, { places, markers, missions }) {
   const owned = new Set();
@@ -153,27 +145,6 @@ function createEconomy(game, { places, markers, missions }) {
     };
   }
 
-  // ---- food ----
-  function foodMenu(shop) {
-    const p = game.player;
-    const items = FOOD.map((f) => ({
-      label: f.label, detail: f.detail, price: f.price, disabled: money() < f.price || p.health >= p.maxHealth,
-      auto: p.health < p.maxHealth && money() >= f.price && f.heal >= p.maxHealth - p.health - 5,
-      onSelect: () => {
-        if (spend(f.price, 'food')) {
-          p.heal(f.heal);
-          game.audio?.play?.('pickup-health');
-        }
-      }
-    }));
-    // (no HUD menu: the cheapest that covers it, else the biggest affordable)
-    if (!items.some((i) => i.auto)) {
-      const afford = items.filter((i) => !i.disabled);
-      if (afford.length) afford[afford.length - 1].auto = true;
-    }
-    return { title: shop.name, subtitle: 'Hot food, cold service.', items, hold: true, refresh: () => foodMenu(shop) };
-  }
-
   // ---- respray: drive in ----
   function respray(shop) {
     const v = game.player.vehicle;
@@ -222,7 +193,6 @@ function createEconomy(game, { places, markers, missions }) {
     }
     game.emit('shop:opened', { shop: shop.id, type: shop.type, name: shop.name });
     if (shop.type === 'sports') return menu(sportsMenu(shop));
-    if (shop.type === 'food') return menu(foodMenu(shop));
     return null;
   }
 

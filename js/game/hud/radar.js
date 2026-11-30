@@ -23,10 +23,13 @@ const GAME_PALETTE = {
 // Blip kinds: colour and glyph
 const KIND_COLOR = {
   mission: '#ffcb2e', objective: '#ffcb2e', destination: '#ffcb2e', enemy: '#ff3355', police: '#4d8dff',
-  'shop-sports': '#2de2d0', 'shop-spray': '#c38bff', 'shop-food': '#ff9f43', safehouse: '#5cf28c', hospital: '#ff5a6e',
+  'shop-sports': '#2de2d0', 'shop-spray': '#c38bff', 'shop-food': '#ff9f43',
+  restaurant: '#ff9f43', 'restaurant-visited': '#5cf28c', 'restaurant-closed': '#738294',
+  safehouse: '#5cf28c', hospital: '#ff5a6e',
   pickup: '#2de2d0', race: '#f4f1ea', collectible: '#ffe066', vehicle: '#7cc4ff', friend: '#5cf28c'
 };
 const SMALL_KINDS = new Set(['enemy', 'pickup', 'friend', 'collectible']);
+const RESTAURANT_KINDS = new Set(['restaurant', 'restaurant-visited', 'restaurant-closed']);
 
 function colorOf(b) {
   const c = b.color;
@@ -186,6 +189,49 @@ function drawGlyph(g, kind, color) {
       g.fillStyle = ink;
       g.fillRect(-3.4, -0.2, 6.8, 1.1);
       g.fillRect(-0.6, -2.2, 1.2, 1.6);
+      break;
+    case 'restaurant':
+    case 'restaurant-visited':
+    case 'restaurant-closed':
+      // fork & knife inside a token; visited gets a green check dot, closed is dimmed
+      if (kind === 'restaurant-closed') g.globalAlpha = 0.62;
+      token();
+      g.strokeStyle = color;
+      g.fillStyle = color;
+      g.lineWidth = 1.3;
+      // fork (left)
+      g.beginPath();
+      g.moveTo(-2.8, -4.6);
+      g.lineTo(-2.8, 4.6);
+      g.moveTo(-4.1, -4.6);
+      g.lineTo(-4.1, -1.6);
+      g.lineTo(-1.5, -1.6);
+      g.lineTo(-1.5, -4.6);
+      // knife (right)
+      g.moveTo(2.6, -4.6);
+      g.lineTo(2.6, 4.6);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(2.6, -4.6);
+      g.quadraticCurveTo(4.6, -2.2, 2.6, 0.4);
+      g.fill();
+      if (kind === 'restaurant-visited') {
+        g.beginPath();
+        g.arc(5.8, -5.8, 3.2, 0, Math.PI * 2);
+        g.fillStyle = '#5cf28c';
+        g.fill();
+        g.strokeStyle = ink;
+        g.lineWidth = 1.1;
+        g.stroke();
+        g.beginPath();
+        g.moveTo(4.3, -5.8);
+        g.lineTo(5.4, -4.7);
+        g.lineTo(7.4, -7.0);
+        g.strokeStyle = ink;
+        g.lineWidth = 1.3;
+        g.stroke();
+      }
+      g.globalAlpha = 1;
       break;
     case 'race': {
       g.fillStyle = ink;
@@ -659,7 +705,8 @@ function createRadar(game, { canvas, mapSystem, gps, extraBlips }) {
       const x = v.toX(bx), y = v.toY(bz);
       if (Math.abs(x) > v.w / 2 + 20 || Math.abs(y) > v.h / 2 + 20) return;
       const color = colorOf(b);
-      const s = SMALL_KINDS.has(b.kind) ? 16 : 24;
+      const isRest = RESTAURANT_KINDS.has(b.kind);
+      const s = SMALL_KINDS.has(b.kind) ? 16 : isRest ? (v.s < 0.25 ? 16 : 22) : 24;
       if (b.kind === 'objective' || b.route) {
         const ph = (t * 0.8) % 1;
         g.beginPath();
@@ -671,7 +718,7 @@ function createRadar(game, { canvas, mapSystem, gps, extraBlips }) {
         g.globalAlpha = 1;
       }
       g.drawImage(sprite(b.kind, color), x - s / 2, y - s / 2, s, s);
-      if (b.label && !SMALL_KINDS.has(b.kind)) {
+      if (b.label && !SMALL_KINDS.has(b.kind) && (!isRest || v.s >= 0.35)) {
         g.lineWidth = 3.5;
         g.strokeStyle = 'rgba(3, 7, 12, 0.92)';
         g.strokeText(b.label, x + s / 2 + 4, y);

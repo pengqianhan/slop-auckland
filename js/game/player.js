@@ -41,6 +41,7 @@ function createPlayer(game, { controllerManager, cameraSystem, fx }) {
   let exhausted = false;
   let crouch = false;
   let aimEase = 0;
+  const activeBuffs = new Map(); // type -> { type, value, remaining, duration, label }
 
   const player = {
     health: MAX_HEALTH,
@@ -51,6 +52,8 @@ function createPlayer(game, { controllerManager, cameraSystem, fx }) {
     money: 500,
     alive: true,
     invulnerable: false,
+    inInterior: false,
+    outdoorPosition: null, // { x, y, z, heading } saved while inside a building interior
     vehicle: null, // the world vehicle the player is in (set by game/vehicles.js)
     lastDamage: null, // { source, kind, at }
     entity: person,
@@ -88,6 +91,9 @@ function createPlayer(game, { controllerManager, cameraSystem, fx }) {
     damage(amount, opts = null) {
       if (!player.alive || player.invulnerable || !(amount > 0) || game.state === 'cutscene') return 0;
       const kind = opts?.kind || 'unknown';
+      if (activeBuffs.has('armor') && kind !== 'fall' && kind !== 'drown') {
+        amount *= 0.85;
+      }
       let armorDamage = 0;
       if (player.armor > 0 && kind !== 'fall' && kind !== 'drown') {
         armorDamage = Math.min(player.armor, amount * 0.66);
@@ -120,6 +126,40 @@ function createPlayer(game, { controllerManager, cameraSystem, fx }) {
       if (!player.alive) return;
       player.armor = Math.min(player.maxArmor, player.armor + amount);
       game.emit('player:healed', { amount: 0, health: player.health, armor: player.armor });
+    },
+
+    /** Apply a timed food buff: { type: 'stamina'|'armor'|'speed', value, duration, label? } */
+    addBuff(buff) {
+      if (!player.alive || !buff?.type) return;
+      const type = buff.type;
+      const duration = Math.max(0, Number(buff.duration) || 0);
+      const value = Number(buff.value) || 0;
+      if (type === 'armor') {
+        player.addArmor(value > 0 ? value : 25);
+      } else if (type === 'stamina') {
+        player.stamina = Math.min(STAMINA.max, player.stamina + 30);
+        exhausted = false;
+      }
+      if (duration > 0) {
+        const prev = activeBuffs.get(type);
+        const rem = prev ? Math.max(prev.remaining, duration) : duration;
+        activeBuffs.set(type, {
+          type,
+          value,
+          remaining: rem,
+          duration: Math.max(duration, prev?.duration || 0),
+          label: buff.label || (type === 'stamina' ? 'Stamina Boost' : type === 'speed' ? 'Speed Boost' : 'Armour Shield')
+        });
+      }
+      game.emit('player:buff', { type, value, duration });
+    },
+
+    getBuffs() {
+      return [...activeBuffs.values()];
+    },
+
+    hasBuff(type) {
+      return activeBuffs.has(type);
     },
 
     /** Money changes go through here (missions, pickups, fees): emits money:changed */
@@ -281,17 +321,33 @@ function createPlayer(game, { controllerManager, cameraSystem, fx }) {
     if (!onFoot || ctl.aiming) crouch = false;
     ctl.crouch = crouch && free;
     // sprint stamina: drains while sprinting, recovers after a pause; run dry and it waits for a breath
+    if (dt > 0 && activeBuffs.size > 0) {
+      for (const [k, b] of activeBuffs) {
+        b.remaining -= dt;
+        if (b.remaining <= 0) activeBuffs.delete(k);
+      }
+    }
+    const speedBuff = activeBuffs.get('speed');
+    if (speedBuff) {
+      const boost = speedBuff.value > 1 ? speedBuff.value - 1 : (speedBuff.value || 0.16);
+      ctl.speedScale = 1 + Math.min(0.3, Math.max(0.08, boost));
+    } else {
+      ctl.speedScale = 1;
+    }
+    const staminaBuff = activeBuffs.get('stamina');
+    const drainMul = staminaBuff ? 0.45 : 1;
+    const regenMul = staminaBuff ? 1.85 : 1;
     const moving = Math.hypot(person.velX || 0, person.velZ || 0) > 2.5;
     const wantsSprint = free && onFoot && !ctl.aiming && !ctl.crouch && input.down('sprint');
     if (exhausted && player.stamina >= STAMINA.recover) exhausted = false;
     ctl.sprint = wantsSprint && !exhausted && player.stamina > 0;
     if (dt > 0) {
       if (ctl.sprint && moving) {
-        player.stamina = Math.max(0, player.stamina - STAMINA.drain * dt);
-        staminaWait = STAMINA.delay;
+        player.stamina = Math.max(0, player.stamina - STAMINA.drain * drainMul * dt);
+        staminaWait = STAMINA.delay * (staminaBuff ? 0.5 : 1);
         if (player.stamina <= 0) exhausted = true;
       } else if ((staminaWait -= dt) <= 0) {
-        player.stamina = Math.min(STAMINA.max, player.stamina + STAMINA.regen * dt);
+        player.stamina = Math.min(STAMINA.max, player.stamina + STAMINA.regen * regenMul * dt);
       }
     }
     cameraSystem.aiming = ctl.aiming;
@@ -316,17 +372,17 @@ function createPlayer(game, { controllerManager, cameraSystem, fx }) {
           person.poseDive = -1;
         }
       }
-      // falls
+      // falls (suppressed inside building interiors)
       if (person.landingSpeed > 0) {
         const v = person.landingSpeed;
         person.landingSpeed = 0;
-        if (v > 10) {
+        if (!player.inInterior && v > 10) {
           player.damage((v - 10) * 8.5, { kind: 'fall' });
           if (player.alive && v > 13) player.knockDown(Math.sin(person.heading), Math.cos(person.heading), 2.4);
         }
       }
       // into the harbour (out of a helicopter): a splash, and that's that
-      if (person.overWater && person.position.y < ISLAND_BOUNDS.waterLevel + 0.2 && shoreDistance(person.position.x, person.position.z) < 0) {
+      if (!player.inInterior && person.overWater && person.position.y < ISLAND_BOUNDS.waterLevel + 0.2 && shoreDistance(person.position.x, person.position.z) < 0) {
         fx?.impact('water', person.position.x, ISLAND_BOUNDS.waterLevel, person.position.z, 0, 1, 0);
         fx?.smoke(person.position.x, ISLAND_BOUNDS.waterLevel, person.position.z, { count: 8, size: 0.8, life: 1.2, color: 0xf2f6f8, alpha: 0.6, rise: 2.5 });
         player.kill('drown');
@@ -337,10 +393,15 @@ function createPlayer(game, { controllerManager, cameraSystem, fx }) {
   // Save: where the player is (on foot, next to whatever they were in), their health, armour and money
   game.save.register('player', {
     get: () => {
-      // (out sailing: where they stepped aboard, so that a reload finds them ashore)
-      const at = (player.vehicle?.mode === 'boat' && game.vehicles?.lastShore) || person.position;
+      // (out sailing: where they stepped aboard; inside a restaurant: the street outside, so reload finds them outdoors)
+      const at = (player.inInterior && player.outdoorPosition)
+        || (player.vehicle?.mode === 'boat' && game.vehicles?.lastShore)
+        || person.position;
+      const heading = (player.inInterior && player.outdoorPosition && Number.isFinite(player.outdoorPosition.heading))
+        ? player.outdoorPosition.heading
+        : person.heading;
       return {
-        x: at.x, y: at.y, z: at.z, heading: person.heading,
+        x: at.x, y: at.y, z: at.z, heading,
         health: player.alive ? player.health : player.maxHealth, armor: player.armor, money: player.money
       };
     },
