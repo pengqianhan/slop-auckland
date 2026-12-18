@@ -1,6 +1,6 @@
 // js/game/restaurant-ui.js: Custom restaurant ordering & receipt UI, dining progress overlay,
 // active food buff HUD pills, and "Eat Auckland" foodie checklist panel.
-// Styled by css/restaurants.css, matching Slop Auckland's "City of Steals" aesthetic.
+// Styled by css/restaurants.css, matching Slop Auckland's "City of Sails" aesthetic.
 
 const MAX_TRAY_ITEMS = 4;
 

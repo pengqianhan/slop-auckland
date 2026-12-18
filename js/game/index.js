@@ -94,7 +94,7 @@
 // CAMERA game.camera --- shake(trauma 0..1), kick(fovDegrees), getAim(origin?, dir?) -> { origin, dir } (crosshair
 //   ray, no shake), aiming, lookAlong(yaw, pitch), addLook(dYaw, dPitch), system (the CameraSystem), camera
 //
-// UI (ui.js + hud/*.js + menus.js, css/game.css: "City of Steals") game.ui --- prompt(text|null, action?),
+// UI (ui.js + hud/*.js + menus.js, css/game.css: "City of Sails") game.ui --- prompt(text|null, action?),
 //   banner(title|null, sub, { style: 'passed'|'failed'|'wasted'|'busted'|'title', seconds }), toast(text, s),
 //   fade(0..1, s), crosshair(bool: force on), objective(text|null), subtitle(who, text, s), timer(seconds|null, label),
 //   help(text|null, s) ([F] / {action} show as key caps), notify({ title, text, icon: 'phone'|'cash'|'star'|... }),
