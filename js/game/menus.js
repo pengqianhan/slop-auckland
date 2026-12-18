@@ -6,7 +6,7 @@ import { isTypingInField } from '../city-config.js';
 // a gamepad (d-pad or stick, A, B, LB / RB, polled here so it works while the game is paused) and the pointer.
 // Items are real buttons and inputs: tab order and :focus-visible work as on any page.
 
-const GAME_TITLE = 'City of Steals';
+const GAME_TITLE = 'City of Sails';
 const TABS = [
   ['map', 'Map'],
   ['missions', 'Jobs'],
@@ -53,7 +53,7 @@ function wordmark(parent, cls = '') {
   logo.setAttribute('role', 'img');
   logo.setAttribute('aria-label', GAME_TITLE);
   el('span', 'g-logo-city', logo, 'City of');
-  el('span', 'g-logo-steals', logo, 'Steals');
+  el('span', 'g-logo-sails', logo, 'Sails');
   return logo;
 }
 

@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { PERSON_BONES } from '../pedestrians.js';
 import { registerCombat } from './combat.js';
 
-// Weapons: City of Steals is a caper, not a war. The whole arsenal is ALLOWED_WEAPONS — bare fists and a cricket bat —
+// Weapons: City of Sails is a caper, not a war. The whole arsenal is ALLOWED_WEAPONS — bare fists and a cricket bat —
 // for the player and for anyone else (mission thugs swing them too; the police carry nothing and arrest people). Every
 // way a weapon can come in (give, equip, a save, a shop, a pickup, a mission's enemy) goes through allowedWeapon(), so
 // nothing else can turn up: an id that is not on the list is refused (the player) or swapped for the bat (an enemy).

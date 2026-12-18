@@ -1,4 +1,4 @@
-/* css/game.css: "City of Steals", the game's interface (js/game/ui.js, hud/*.js, menus.js).
+/* css/game.css: "City of Sails", the game's interface (js/game/ui.js, hud/*.js, menus.js).
    Harbour-night neon: the HUD reads like the city's signage after dark. Deep ink plates cut on the slant, kōwhai gold
    for whatever wants you (money in hand, objectives, the GPS), pōhutukawa red for danger, harbour teal for the
    machinery (radar, radio, armour), Auckland's blue street blades for street names. Big Shoulders Display for the big
@@ -118,7 +118,7 @@ html:not(.akl-sandbox) #loading-status { font-family: var(--g-label); font-size:
   padding-left: 0.06em;
   margin-bottom: 0.1em;
 }
-.g-logo-steals {
+.g-logo-sails {
   position: relative;
   font-size: 1em;
   font-weight: 900;
@@ -126,7 +126,7 @@ html:not(.akl-sandbox) #loading-status { font-family: var(--g-label); font-size:
   color: #fff3c4;
   text-shadow: var(--g-glow-k);
 }
-.g-logo-steals::after {
+.g-logo-sails::after {
   /* the red slash under it, like a neon tube */
   content: '';
   position: absolute;
@@ -141,7 +141,7 @@ html:not(.akl-sandbox) #loading-status { font-family: var(--g-label); font-size:
 }
 .g-logo-small { font-size: 30px; }
 .g-logo-small .g-logo-city { letter-spacing: 0.5em; font-size: 0.32em; }
-.g-logo-small .g-logo-steals::after { bottom: -0.14em; height: 0.08em; }
+.g-logo-small .g-logo-sails::after { bottom: -0.14em; height: 0.08em; }
 
 /* ------------------------------------------------------------------------------------------------------------------
    HUD root & layout

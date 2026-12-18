@@ -6,7 +6,7 @@ import { createGps } from './hud/gps.js';
 import { createMenus, GAME_TITLE } from './menus.js';
 import { createTips } from './hud/tips.js';
 
-// The game's interface, "City of Steals": the HUD (hud/hud.js), the radar & GPS (hud/radar.js, hud/gps.js), the big
+// The game's interface, "City of Sails": the HUD (hud/hud.js), the radar & GPS (hud/radar.js, hud/gps.js), the big
 // moments (hud/cards.js) and the menus (menus.js), styled by css/game.css, all under #game-ui (the HUD) and
 // #game-menus (the title screen & the pause menu, above the full map). It renders by itself from the game's state &
 // events (see the API reference in index.js) and publishes game.ui:
